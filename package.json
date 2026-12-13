@@ -1,0 +1,27 @@
+{
+  "name": "frogtown",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "typecheck": "tsc",
+    "test": "node --test \"test/*.test.ts\"",
+    "ship": "scripts/ship.sh"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@types/three": "0.187.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.0"
+  }
+}

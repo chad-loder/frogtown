@@ -1,0 +1,2 @@
+# Refuse versions younger than 14 days (minutes).
+minimumReleaseAge: 20160

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#20242a">
+  <meta name="robots" content="noindex">
+  <title>Frogtown</title>
+  <link rel="icon" href="data:,">
+  <style>
+    html, body { height: 100%; margin: 0; background: #20242a; overscroll-behavior: none; }
+    canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+      touch-action: none; user-select: none; -webkit-user-select: none;
+      -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+    }
+    output {
+      position: fixed; pointer-events: none; white-space: pre-wrap; padding: 0.4rem 0.6rem; border-radius: 0.4rem;
+      top: max(0.5rem, env(safe-area-inset-top, 0px)); left: max(0.5rem, env(safe-area-inset-left, 0px));
+      font: 0.75rem/1.4 ui-monospace, monospace; color: #fff; background: rgb(0 0 0 / 60%);
+    }
+  </style>
+</head>
+<body>
+  <canvas aria-label="Game: swipe or use the arrow keys to hop"></canvas>
+  <output aria-live="off" hidden></output>
+  <noscript>This game needs JavaScript.</noscript>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

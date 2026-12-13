@@ -1,0 +1,29 @@
+name: Lint CI config
+
+# Only when the workflows or hooks change, so ordinary pushes never wait for it.
+on:
+  push:
+    paths: [".github/**", ".githooks/**", ".pre-commit-config.yaml", "zizmor.yml"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: lint-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hooks:
+    name: Validate CI config
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up uv
+        uses: $/.github/actions/setup-uv-pinned
+      - name: Hooks
+        run: uvx prek@0.6.0 run --hook-stage pre-push --all-files --show-diff-on-failure
