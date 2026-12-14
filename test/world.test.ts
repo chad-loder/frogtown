@@ -386,21 +386,6 @@ test("a diagonal hop goes ahead and aside at once, but not between two blocks or
   assert.deepEqual(land("....#..", "up-right"), [0, 0]);
 });
 
-test("nobody slips diagonally through the ranks of a crowd", () => {
-  const level = readLevels().find(({ street }) => street);
-  assert.ok(level);
-  const world = new World(level);
-  const start = world.frog.row;
-  const friends = [...(world.street?.friends ?? [])].filter(({ to, column }) => to === start && Math.abs(column) === 1);
-  assert.equal(friends.length, 2);
-  for (const dir of ["up-left", "up-right"] as const) {
-    const ahead = world.street?.friendAt(0, start + 1);
-    world.hop(dir);
-    world.step();
-    if (ahead) assert.ok(!world.hopping);
-  }
-});
-
 test("no diagonal hop in any level ends in an obstacle or squeezes between two", () => {
   let [hops, corners, refused] = [0, 0, 0];
   const pairs = new Map<string, [string, string]>();

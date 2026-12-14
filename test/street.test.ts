@@ -300,3 +300,41 @@ test("a chain goes home when its frog is back in the crowd", () => {
   }
   assert.ok(seen);
 });
+
+test("a diagonal hop slips past friends and through the riot line into a free place, and never onto anybody", () => {
+  // Once the march has arrived it goes to the front, or the police would not open.
+  const waiting = (tick: number): { x: number; row: number } => ({ x: 0, row: tick < 1200 ? 5 : 11 });
+  for (const place of ["crowd", "line"] as const) {
+    for (const dir of ["up-left", "up-right"] as const) {
+      const side = dir === "up-left" ? -1 : 1;
+      let [slipped, refused] = [0, 0];
+      let world = new World(level);
+      for (let i = 0; i < 120 * 90 && (slipped < 3 || refused < 3); i++) {
+        const street = world.street as Street;
+        const line = street.lines[0];
+        assert.ok(line);
+        street.step(waiting(i), false, STEP);
+        if (i < 120 * 12 || i % 10) continue;
+        const row = place === "crowd" ? 8 : Math.round(line.rowAt(0)) - 1;
+        for (let x = -2; x <= 2; x++) {
+          const free = !street.taken(x + side, row + 1);
+          // Somebody stands right ahead, so only a diagonal hop gets past.
+          if (street.taken(x, row) || !street.taken(x, row + 1) || (free ? slipped : refused) >= 3) continue;
+          Object.assign(world.frog, { x, row, height: 0 });
+          world.furthest = row;
+          world.hop(dir);
+          world.step();
+          if (!world.alive) break;
+          assert.equal(world.hopping, free, `${place}, ${dir} from column ${x}`);
+          if (free) slipped++;
+          else refused++;
+          // The same street again, at another moment.
+          world = new World(level);
+          for (let again = 0; again <= i; again++) world.street?.step(waiting(again), false, STEP);
+          break;
+        }
+      }
+      assert.ok(slipped && refused, `${place}, ${dir}: slipped past ${slipped} times, refused ${refused} times`);
+    }
+  }
+});

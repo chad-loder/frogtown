@@ -429,11 +429,11 @@ export class World {
     this.#startTick ||= this.tick;
   }
 
-  /** A diagonal hop needs room on at least one side of the corner it cuts. */
+  /** A diagonal hop needs room on at least one side of the corner it cuts. It slips past people, but not between two walls. */
   #fitsThrough(x: number, row: number, across: number): boolean {
-    const free = (column: number, at: number): boolean =>
-      Math.abs(column) <= HALF_COLUMNS && !blocked(this.lane(at), column) && !this.street?.taken(column, at);
+    const free = (column: number, at: number): boolean => Math.abs(column) <= HALF_COLUMNS && !blocked(this.lane(at), column);
     const column = Math.round(x);
+    if (this.street?.sealed(row + 1)) return false;
     return free(column, row + 1) || free(column + across, row);
   }
 

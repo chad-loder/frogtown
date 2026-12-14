@@ -837,6 +837,11 @@ export class Street {
     this.friends.splice(0, Infinity, ...this.#crowds.flatMap(({ friends }) => friends));
   }
 
+  /** Whether this is the front row of a march that has not arrived yet: it lets nobody run ahead. */
+  sealed(row: number): boolean {
+    return this.#crowds.some((crowd) => !crowd.arrived && crowd.front === row);
+  }
+
   /** Whether there is a way through one of the lines now. */
   get open(): boolean {
     return this.lines.some(({ gap, team }) => gap !== null && team.state === "out" && !team.hunting && team.phase !== "file" && team.phase !== "shut");
