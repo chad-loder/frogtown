@@ -41,7 +41,7 @@ export class Game {
   private constructor(world: World, view: View, { sounds, onTick }: Stage) {
     this.world = world;
     this.view = view;
-    this.#ambience = world.street ? new Ambience(world, sounds) : null;
+    this.#ambience = world.street ? new Ambience(world, sounds, () => this.#music?.foreground ?? 0) : null;
     const { music } = world.level;
     this.#music = music ? new LiveMusic(music, world, sounds) : null;
     this.#cues = new Cues(world, sounds, () => !!this.#music?.playing);

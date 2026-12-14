@@ -339,3 +339,38 @@ test("a diagonal hop slips past friends and through the riot line into a free pl
     }
   }
 });
+
+/** A frog that has just got through an opening of the first line, and hops on every so many seconds. */
+function scramble(seed: number, every: number): { alive: boolean; closest: number; world: World; line: Street["lines"][number] } {
+  const world = new World({ ...level, seed });
+  const street = world.street as Street;
+  const line = street.lines[0] as Street["lines"][number];
+  for (let i = 0; i < 120 * 90 && !(line.gap !== null && line.team.phase === "sweep"); i++) street.step({ x: 0, row: 11 }, false, STEP);
+  Object.assign(world.frog, { x: (line.gap as number) + (seed % 2), row: Math.round(line.rowAt(0)) + 1 });
+  world.furthest = world.frog.row;
+  street.grip = 0;
+  let closest = Infinity;
+  for (let i = 0; i < 120 * 5 && world.alive && world.frog.row < 26; i++) {
+    if (i % Math.round(every * 120) === 0) world.hop("up");
+    world.step();
+    for (const { x, row } of line.gunners) closest = Math.min(closest, Math.hypot(x - world.frog.x, row - world.frog.row));
+  }
+  return { alive: world.alive, closest, world, line };
+}
+
+test("police run after a frog that got past them: who is quick gets away, who waits does not", () => {
+  const seeds = [...Array(30).keys()];
+  const away = (every: number): number => seeds.filter((seed) => scramble(seed, every).alive).length / seeds.length;
+  assert.ok(away(0.25) > 0.9, "quick");
+  assert.ok(away(0.8) < 0.2, "slow");
+  assert.ok(seeds.every((seed) => scramble(seed, 0.45).closest < 1.3), "and it gets close");
+});
+
+test("police who ran after a frog go back to their line, and do not wait for it at the checkpoint", () => {
+  const { world, line } = scramble(2, 0.25);
+  assert.ok(world.alive);
+  const street = world.street as Street;
+  for (let i = 0; i < 120 * 10; i++) street.step({ x: 0, row: 31 }, false, STEP);
+  assert.ok(!line.chasing);
+  for (const { row } of line.gunners) assert.ok(row < line.rowAt(0) + 2.5, `${row}`);
+});

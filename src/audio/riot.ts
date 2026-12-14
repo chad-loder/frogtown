@@ -22,21 +22,29 @@ export interface Mix {
   readonly layers: Readonly<Record<Layer, number>>;
   /** From 0 to 1: how close the crowd and the police are. */
   readonly crowd: number;
+  /** How loud the crowd may chant, from 0 to 1. */
+  readonly chants: number;
   readonly police: number;
 }
 
 /** 1 within `close` rows and 0 from `far` rows on. */
 const nearness = (away: number, close: number, far: number): number => Math.max(0, Math.min(1, (far - away) / (far - close)));
 
-export function mixOf({ street, frog, alive, finished }: World): Mix {
+/** `music` is how far the music has come to the foreground, from 0 to 1. The crowd steps back for it, and the rest a little. */
+export function mixOf({ street, frog, alive, finished }: World, music = 0): Mix {
   let [friends, shields] = [Infinity, Infinity];
   for (const { row } of street?.friends ?? []) friends = Math.min(friends, Math.abs(row - frog.row));
   for (const line of street?.lines ?? []) shields = Math.min(shields, Math.abs(line.rowAt(frog.x) - frog.row));
   const [crowd, police] = [nearness(friends, 1, 18), nearness(shields, 3, 18)];
   return {
     all: finished ? 0 : alive ? 1 : 0.45,
-    layers: { crowd: 0.1 + 0.32 * crowd, street: 0.14 + 0.36 * police, rotor: 0.34 + 0.1 * police },
+    layers: {
+      crowd: (0.1 + 0.32 * crowd) * (1 - 0.8 * music),
+      street: (0.14 + 0.36 * police) * (1 - 0.45 * music),
+      rotor: (0.34 + 0.1 * police) * (1 - 0.45 * music),
+    },
     crowd,
+    chants: 1 - 0.8 * music,
     police,
   };
 }
@@ -63,6 +71,6 @@ export class Conductor {
     const { loud, from } = MOMENTS[name];
     this.#last = name;
     this.#free = now + (lengthOf(name) as number) + 2 + this.#random() * 6;
-    return { name, loud: loud * (0.4 + 0.6 * near[from]), side: from === "police" ? 0 : this.#random() * 1.4 - 0.7 };
+    return { name, loud: loud * (0.4 + 0.6 * near[from]) * (from === "crowd" ? mix.chants : 1), side: from === "police" ? 0 : this.#random() * 1.4 - 0.7 };
   }
 }

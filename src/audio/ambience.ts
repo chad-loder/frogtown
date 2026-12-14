@@ -19,6 +19,8 @@ const FILES: Record<Layer | Moment, string> = { crowd, street, rotor: helicopter
 const RATE = 32_000;
 /** The loops go on this long past both of their ends, because an MP3 adds silence there. */
 const PAST = 0.2;
+/** How slowly the loops get louder and quieter, in seconds. */
+const SWELL = 1.6;
 
 interface Playing {
   readonly source: AudioBufferSourceNode;
@@ -30,6 +32,7 @@ interface Playing {
 export class Ambience {
   readonly #world: World;
   readonly #sounds: Pick<Sounds, "context">;
+  readonly #music: () => number;
   readonly #buffers = new Map<Layer | Moment, AudioBuffer>();
   readonly #layers = new Map<Layer, Playing>();
   readonly #conductor = new Conductor(Math.random);
@@ -37,9 +40,11 @@ export class Ambience {
   #out: GainNode | null = null;
   #ticks = 0;
 
-  constructor(world: World, sounds: Pick<Sounds, "context">) {
+  /** `music` gives how far the music has come to the foreground, from 0 to 1. */
+  constructor(world: World, sounds: Pick<Sounds, "context">, music: () => number) {
     this.#world = world;
     this.#sounds = sounds;
+    this.#music = music;
     void this.#load();
   }
 
@@ -78,7 +83,7 @@ export class Ambience {
       this.#out.connect(context.destination);
     }
     const out = this.#out;
-    const mix = mixOf(this.#world);
+    const mix = mixOf(this.#world, this.#music());
     out.gain.setTargetAtTime(mix.all, now, 0.6);
     for (const name of LAYERS) {
       let playing = this.#layers.get(name);
@@ -91,7 +96,7 @@ export class Ambience {
         source.start(now, PAST);
         this.#layers.set(name, (playing = made));
       }
-      playing.gain.gain.setTargetAtTime(mix.layers[name], now, 0.8);
+      playing.gain.gain.setTargetAtTime(mix.layers[name], now, SWELL);
       // The crowd is a bit to one side and the street to the other, and the helicopter circles.
       playing.pan.pan.setTargetAtTime(name === "crowd" ? -0.3 : name === "street" ? 0.3 : 0.8 * Math.sin(now * 0.21), now, 0.5);
     }

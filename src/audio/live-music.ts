@@ -13,14 +13,16 @@ const RATE = 32_000;
 const ENCODER_DELAY = 1105 / RATE;
 /** Stays under the warnings, so a train or a car can still be heard coming. */
 const LOUD = 0.32;
-/** Where there is a protest to be heard as well. */
-const LOUD_IN_STREET = 0.24;
+/** Where there is a protest to be heard as well: at first, and once the music has come to the foreground. */
+const LOUD_IN_STREET = [0.2, 0.28] as const;
 const SINGLE: Record<Single, number> = { note: 0.75, crash: 0.5, fill: 0.9, riser: 0.6 };
 /** Each drop makes it this much faster. More would also raise the pitch too much. */
 const FASTER = 0.035;
 /** How long the old part of the song takes to go when the music jumps, in seconds. */
 const CUT = 0.03;
 const ECHO = 0.28;
+/** How slowly it gets louder in the street, in seconds. */
+const SWELL = 1.6;
 const [OPEN, MUFFLED] = [15_000, 420];
 /** Nothing is planned for sooner than this, in seconds. */
 const SOON = 0.015;
@@ -86,6 +88,16 @@ export class LiveMusic {
     return this.#player !== null;
   }
 
+  /** How far the music has come to the foreground, from 0 with only the first layer to 1 with all of them. */
+  get foreground(): number {
+    return this.#player ? (this.#on - 1) / (LAYERS.length - 1) : 0;
+  }
+
+  get #loud(): number {
+    const [first, full] = LOUD_IN_STREET;
+    return this.#world.street ? first + (full - first) * this.foreground : LOUD;
+  }
+
   async #load(track: Track): Promise<void> {
     const { signal } = this.#stop;
     const { info, files } = await TRACKS[track]();
@@ -122,7 +134,7 @@ export class LiveMusic {
     const start = context.currentTime + 0.1;
     const input = new GainNode(context, { gain: loud });
     const filter = new BiquadFilterNode(context, { type: "lowpass", frequency: OPEN, Q: 0.8 });
-    const out = new GainNode(context, { gain: this.#world.street ? LOUD_IN_STREET : LOUD });
+    const out = new GainNode(context, { gain: this.#loud });
     // The generator's own compressor, which its levels are made for.
     input
       .connect(filter)
@@ -186,6 +198,7 @@ export class LiveMusic {
     for (const name of LAYERS.slice(this.#on, count)) layers.get(name)?.gain.gain.setTargetAtTime(1, clock.timeOf(bar), 0.008);
     if (count === LAYERS.length && this.#on < count) this.#chorus(player, info, bar);
     this.#on = Math.max(this.#on, count);
+    player.out.gain.setTargetAtTime(this.#loud, clock.timeOf(bar), SWELL);
   }
 
   /** Goes to the chorus at this bar, wherever the song is. */
@@ -221,11 +234,13 @@ export class LiveMusic {
     for (const { source } of layers.values()) source.playbackRate.setValueAtTime(this.#tempo, time);
   }
 
-  #die({ context, filter, layers }: Player): void {
+  #die({ context, filter, layers, out }: Player): void {
     const now = context.currentTime;
     this.#energy.lose();
     if (this.#tune !== null) this.#tune = 0;
     this.#on = 1;
+    out.gain.cancelScheduledValues(now);
+    out.gain.setTargetAtTime(this.#loud, now, 0.3);
     LAYERS.forEach((name, i) => {
       const gain = layers.get(name)?.gain.gain;
       if (!i || !gain) return;
@@ -269,6 +284,7 @@ export class LiveMusic {
     if (finished && !this.#finished) {
       const time = clock.timeOf(clock.next(context.currentTime + SOON, 1));
       this.#single(player, "crash", time, { loud: 1.2 });
+      out.gain.cancelScheduledValues(context.currentTime);
       out.gain.setTargetAtTime(0, time + 0.4, 0.7);
     }
     this.#alive = alive;

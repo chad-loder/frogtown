@@ -128,6 +128,15 @@ const OPEN = 2.4;
 /** Seconds for a place in a rank to move over by one. */
 const SHUFFLE = 0.13;
 
+/** How many gunners run after a frog that has got past the line, and where each one heads: columns aside and rows ahead of it. */
+const PACK = [[0, 0], [-0.8, 0.7], [0.8, 0.7]] as const;
+/** Seconds until they react, until they are winded, and rows behind the line where they let it go. */
+const [REACT, WINDED, LET_GO] = [0.45, 3.8, 8];
+/** How fast they can change direction. Less than a frog, so a sharp turn shakes them off. */
+const TURN = 3.2;
+/** When the gunners who stay fire at its back, in seconds. */
+const PARTING_SHOTS = [0.5, 1.7, 2.9];
+
 const mod = (value: number, by: number): number => ((value % by) + by) % by;
 const mix = (from: number, to: number, share: number): number => from + (to - from) * share;
 const clamp = (value: number, most: number): number => Math.max(-most, Math.min(most, value));
@@ -425,6 +434,11 @@ class Line {
   #clock = 0;
   #rounds = 0;
   #reload = 0;
+  /** Seconds since the frog got past, or null. */
+  #broken: number | null = null;
+  #shots = 0;
+  /** The gunners who run after it. */
+  #pack: { readonly body: Body; vx: number; vy: number }[] = [];
 
   constructor(plan: LinePlan) {
     this.plan = plan;
@@ -438,6 +452,8 @@ class Line {
     this.gap = null;
     this.push = this.#steps = this.#clock = this.#rounds = 0;
     this.#reload = 1.2;
+    this.#broken = null;
+    this.#pack = [];
     this.team.wait(0, this.rowAt(0) + COLUMN, Infinity);
     this.#passed = frogRow > this.rowAt(0);
     // Nobody stands in the back of a frog that has made it past them.
@@ -457,18 +473,84 @@ class Line {
       const x = i - 4;
       const aside = gap === null ? 0 : x === gap ? -1 : x === gap + 1 ? 1 : 0;
       const slope = this.plan.slant * (this.plan.shape === "wedge" ? Math.sign(x) : 1);
-      shield.facing = Math.atan2(-1, slope * 0.8);
+      // They turn around to a frog that is behind them.
+      shield.facing = this.chasing ? Math.PI / 2 : Math.atan2(-1, slope * 0.8);
       approach(shield, x + aside, this.rowAt(x + aside) + Math.abs(aside) * 0.9, most);
     });
     this.gunners.forEach((gunner, i) => {
+      if (this.#pack.some((runner) => runner.body === gunner)) return;
+      gunner.facing = this.chasing ? Math.PI / 2 : -Math.PI / 2;
       let x = i * 1.5 - 3;
       if (gap !== null && Math.abs(x - gap - 0.5) < 1.7) x = gap + 0.5 + (x < gap + 0.5 ? -2.3 : 2.3);
       approach(gunner, x, this.rowAt(x) + (gap !== null && Math.abs(x - gap - 0.5) < 2.4 ? 1.8 : 0.95), most);
     });
   }
 
+  /** Whether they are after a frog that got past them. */
+  get chasing(): boolean {
+    return this.#broken !== null && this.#broken < WINDED;
+  }
+
+  /** The frog is through: the nearest gunners run it down from both sides, and the others fire at its back. */
+  #scramble(street: Street, prey: Prey, dt: number): void {
+    const past = prey.row - this.rowAt(prey.x);
+    if (past < 0.4) {
+      this.#broken = null;
+      this.#pack = [];
+      return;
+    }
+    if (this.#broken === null) {
+      this.#broken = this.#shots = 0;
+      const away = ({ x, row }: Body): number => Math.hypot(x - prey.x, row - prey.row);
+      const nearest = [...this.gunners].sort((a, b) => away(a) - away(b)).slice(0, PACK.length);
+      this.#pack = nearest.map((body) => ({ body, vx: 0, vy: 0 }));
+      street.noise("sweep");
+    }
+    const before = this.#broken;
+    this.#broken += dt;
+    if (before >= WINDED || past > LET_GO) {
+      this.#broken = WINDED;
+      this.#pack = [];
+      return;
+    }
+    const shot = PARTING_SHOTS[this.#shots];
+    if (shot !== undefined && this.#broken > shot) {
+      const still = this.gunners.filter((gunner) => !this.#pack.some(({ body }) => body === gunner));
+      street.fire("round", still[this.#shots++ % still.length] as Body, prey);
+    }
+    if (this.#broken < REACT) return;
+    const speed = mix(2.7, 3.3, street.difficulty);
+    const turn = Math.min(1, dt * TURN);
+    // Whoever is on the left comes from the left.
+    const [middle, ...flanks] = PACK;
+    const [left, right] = [...this.#pack].sort((a, b) => a.body.x - b.body.x).filter((_, i) => i !== 1);
+    for (const runner of this.#pack) {
+      const { body } = runner;
+      const [aside, ahead] = (runner === left ? flanks[0] : runner === right ? flanks[1] : middle) as readonly [number, number];
+      // Close by, each of them goes for the frog itself.
+      const close = Math.hypot(prey.x - body.x, prey.row - body.row) < 1.5;
+      const [dx, dy] = [prey.x + (close ? 0 : aside) - body.x, prey.row + (close ? 0 : ahead) - body.row];
+      const length = Math.hypot(dx, dy) || 1;
+      runner.vx += ((dx / length) * speed - runner.vx) * turn;
+      runner.vy += ((dy / length) * speed - runner.vy) * turn;
+      body.x = clamp(body.x + runner.vx * dt, HALF + 0.2);
+      body.row += runner.vy * dt;
+      for (const other of this.#pack) {
+        const [ox, oy] = [body.x - other.body.x, body.row - other.body.row];
+        const apart = Math.hypot(ox, oy);
+        // They do not run through each other.
+        if (other === runner || apart >= 0.7) continue;
+        body.x += (ox / (apart || 1)) * (0.7 - apart) * 0.5;
+        body.row += (oy / (apart || 1)) * (0.7 - apart) * 0.5;
+      }
+      keepOut(body, street.blocked);
+      body.facing = Math.atan2(runner.vy, runner.vx);
+    }
+  }
+
   step(street: Street, prey: Prey, dt: number): void {
     if (this.#passed) return;
+    this.#scramble(street, prey, dt);
     const { team } = this;
     const hard = street.difficulty;
     const before = this.rowAt(prey.x) - prey.row;

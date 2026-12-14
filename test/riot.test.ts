@@ -45,3 +45,15 @@ test("nothing is asked for that has not loaded", () => {
   const mix = { ...mixOf(new World(level)), all: 1 };
   for (let now = 0; now < 60; now++) assert.equal(conductor.next(mix, now, () => null), null);
 });
+
+test("the crowd steps back step by step as the music comes to the foreground", () => {
+  const world = new World(level);
+  const mixes = [0, 0.25, 0.5, 0.75, 1].map((music) => mixOf(world, music));
+  mixes.slice(1).forEach((mix, i) => {
+    const before = mixes[i] as Mix;
+    assert.ok(mix.layers.crowd < before.layers.crowd && mix.chants < before.chants);
+    assert.ok(mix.layers.rotor < before.layers.rotor && mix.layers.street < before.layers.street);
+  });
+  const [first, last] = [mixes[0], mixes[4]] as [Mix, Mix];
+  assert.ok(last.layers.crowd < first.layers.crowd * 0.25 && last.layers.crowd > 0, "quieter, but still there");
+});
