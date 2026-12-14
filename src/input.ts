@@ -13,6 +13,8 @@ const KEYS: Partial<Record<string, Dir>> = {
   KeyD: "right",
   KeyQ: "up-left",
   KeyE: "up-right",
+  KeyZ: "down-left",
+  KeyC: "down-right",
 };
 
 /** `playing` gives the level being played right now, or null in the lobby. */
@@ -39,7 +41,7 @@ export function listen(target: HTMLElement, playing: () => Game | null): void {
     const game = playing();
     if (!game || e.pointerId !== finger) return;
     const { x, y } = game.view.frogOnScreen();
-    drag.up(x, y);
+    drag.up(x, y, game.view.columnPixels);
   });
   target.addEventListener("pointercancel", (e) => {
     if (e.pointerId === finger) drag.cancel();

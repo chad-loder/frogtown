@@ -386,6 +386,21 @@ test("a diagonal hop goes ahead and aside at once, but not between two blocks or
   assert.deepEqual(land("....#..", "up-right"), [0, 0]);
 });
 
+test("a diagonal hop back follows the same rules", () => {
+  const back = (blocks: string, dir: Dir, from: number): readonly [number, number] => {
+    const world = new World(blocked(blocks));
+    Object.assign(world.frog, { x: from, row: 2 });
+    world.furthest = 2;
+    world.hop(dir);
+    run(world, 30);
+    return [world.frog.x, world.frog.row];
+  };
+  assert.deepEqual(back(".......", "down-left", 0), [-1, 1]);
+  assert.deepEqual(back(".......", "down-right", 0), [1, 1]);
+  assert.deepEqual(back("...#...", "down-right", 0), [1, 1], "around the corner of a block");
+  assert.deepEqual(back("....#..", "down-right", 0), [0, 2]);
+});
+
 test("no diagonal hop in any level ends in an obstacle or squeezes between two", () => {
   let [hops, corners, refused] = [0, 0, 0];
   const pairs = new Map<string, [string, string]>();

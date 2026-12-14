@@ -49,10 +49,10 @@ const FROG_HALF = 0.3;
 /** Where the current has carried the frog into the wall. */
 const CARRIED_OFF = 3.8;
 
-export type Dir = "up" | "down" | "left" | "right" | "up-left" | "up-right";
+export type Dir = "up" | "down" | "left" | "right" | "up-left" | "up-right" | "down-left" | "down-right";
 /** Columns and rows of one hop. */
 const WAYS: Record<Dir, readonly [number, number]> = {
-  up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0], "up-left": [-1, 1], "up-right": [1, 1],
+  up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0], "up-left": [-1, 1], "up-right": [1, 1], "down-left": [-1, -1], "down-right": [1, -1],
 };
 /**
  * Ground is safe. On road, rail and river everything that moves kills; the river itself does not, because frogs swim.
@@ -410,9 +410,10 @@ export class World {
       this.#pull = 0;
       return;
     }
+    const fits = !across || !ahead || this.#fitsThrough(x, row, across, ahead);
     // Friends let it back in, but nobody lets it push ahead.
-    if (dir === "down") this.street?.letIn(toX, toRow);
-    if (this.street?.taken(toX, toRow) || (across && ahead && !this.#fitsThrough(x, row, across))) {
+    if (fits && ahead < 0) this.street?.letIn(toX, toRow);
+    if (!fits || this.street?.taken(toX, toRow)) {
       this.#pull = 0;
       return;
     }
@@ -430,11 +431,11 @@ export class World {
   }
 
   /** A diagonal hop needs room on at least one side of the corner it cuts. It slips past people, but not between two walls. */
-  #fitsThrough(x: number, row: number, across: number): boolean {
+  #fitsThrough(x: number, row: number, across: number, ahead: number): boolean {
     const free = (column: number, at: number): boolean => Math.abs(column) <= HALF_COLUMNS && !blocked(this.lane(at), column);
     const column = Math.round(x);
-    if (this.street?.sealed(row + 1)) return false;
-    return free(column, row + 1) || free(column + across, row);
+    if (ahead > 0 && this.street?.sealed(row + 1)) return false;
+    return free(column, row + ahead) || free(column + across, row);
   }
 
   /** The last row the frog can go back to. */

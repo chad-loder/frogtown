@@ -215,7 +215,7 @@ test("whoever starts again at a checkpoint has time to look around", () => {
 
 test("the crowd opens for a frog that hops back into it, from any column", () => {
   for (const crowd of level.street?.crowds ?? []) {
-    for (const x of [-3, -2, -1, 0, 1, 2, 3]) {
+    for (const [x, zigzag] of [-3, -2, -1, 0, 1, 2, 3].flatMap((x) => [[x, false], [x, true]] as const)) {
       const world = new World(level);
       const street = world.street as Street;
       // The frog waits beyond the crowd until the march has arrived, and the police are kept out of it.
@@ -228,7 +228,8 @@ test("the crowd opens for a frog that hops back into it, from any column", () =>
       for (let i = 0; i < 120 * 4 && !street.safe; i++) {
         for (const other of street.bodies) other.active = false;
         if (!world.hopping && world.alive) {
-          world.hop("down");
+          // Straight back, or zigzag.
+          world.hop(zigzag ? (hops % 2 ? "down-left" : "down-right") : "down");
           hops++;
         }
         world.step();

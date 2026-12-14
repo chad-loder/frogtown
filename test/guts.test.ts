@@ -36,7 +36,7 @@ test("a sideways drag follows the finger all the way, without hopping", () => {
   for (let i = 1; i <= 50; i++) drag.move(100 + i * 4, 100 - Math.sin(i / 16) * 20, i / 60, 30);
   assert.ok(Math.abs(slid() - 200) < 5, `slid ${slid()}`);
   for (let i = 1; i <= 50; i++) drag.move(300 - i * 4, 100, 1 + i / 60, 30);
-  drag.up(100, 100);
+  drag.up(100, 100, 45);
   assert.ok(Math.abs(slid()) < 5);
   assert.deepEqual(hops, []);
 });
@@ -45,11 +45,11 @@ test("a flick up is one hop, and a long drag up keeps hopping", () => {
   const { drag, hops } = record();
   drag.down(100, 500);
   for (let i = 1; i <= 8; i++) drag.move(100, 500 - i * 12, i / 60, 30);
-  drag.up(100, 100);
+  drag.up(100, 100, 45);
   assert.deepEqual(hops, ["up"]);
   drag.down(100, 500);
   for (let i = 1; i <= 60; i++) drag.move(100, 500 - i * 5, 1 + i / 60, 30);
-  drag.up(100, 100);
+  drag.up(100, 100, 45);
   assert.ok(hops.length >= 4 && hops.length <= 8, `${hops.length} hops`);
 });
 
@@ -58,7 +58,7 @@ test("a slanted flick hops diagonally, and a thumb that drifts a little still go
     const { drag, hops, slid } = record();
     drag.down(200, 500);
     for (let i = 1; i <= 8; i++) drag.move(200 + i * dx, 500 + i * dy, i / 60, 30);
-    drag.up(100, 100);
+    drag.up(100, 100, 45);
     return { hops, slid: slid() };
   };
   assert.deepEqual(flick(8, -8), { hops: ["up-right"], slid: 0 });
@@ -66,26 +66,37 @@ test("a slanted flick hops diagonally, and a thumb that drifts a little still go
   assert.deepEqual(flick(4, -11), { hops: ["up"], slid: 0 });
   assert.deepEqual(flick(-10, -4).hops, []);
   assert.deepEqual(flick(3, 11).hops, ["down"]);
+  assert.deepEqual(flick(8, 8).hops, ["down-right"]);
+  assert.deepEqual(flick(-7, 9).hops, ["down-left"]);
+  assert.deepEqual(flick(10, 5).hops, []);
 });
 
-test("a tap beside or behind the frog hops that way, and any other forward", () => {
+test("a tap hops the frog toward it, in eight directions, and an unclear one goes straight", () => {
   const { drag, hops } = record();
-  for (const [x, y] of [[60, 310], [260, 290], [150, 200], [155, 312], [150, 300], [160, 335], [240, 520]] as const) {
-    drag.down(x, y);
-    drag.up(150, 300);
+  // Right and below of a frog at 190, 520 on a phone 375 wide, with rows 45 tall.
+  const taps: [right: number, below: number, dir: Dir][] = [
+    [0, -200, "up"], [40, -120, "up"], [-100, -250, "up"], [0, 0, "up"], [10, 12, "up"], [30, -60, "up"],
+    [120, -100, "up-right"], [-130, -150, "up-left"], [150, -70, "up-right"], [-80, -80, "up-left"],
+    [120, -20, "right"], [-120, 30, "left"], [60, 0, "right"], [150, 80, "right"],
+    [0, 80, "down"], [-40, 110, "down"],
+    [130, 130, "down-right"], [-110, 120, "down-left"],
+  ];
+  for (const [right, below] of taps) {
+    drag.down(190 + right, 520 + below);
+    drag.up(190, 520, 45);
   }
-  assert.deepEqual(hops, ["left", "right", "up", "up", "up", "down", "down"]);
+  assert.deepEqual(hops, taps.map(([, , dir]) => dir));
 });
 
 test("a tap hops forward and a cancelled touch does nothing", () => {
   const { drag, hops } = record();
   drag.down(100, 100);
   drag.move(104, 101, 0, 30);
-  drag.up(100, 100);
+  drag.up(100, 100, 45);
   assert.deepEqual(hops, ["up"]);
   drag.down(100, 100);
   drag.cancel();
-  drag.up(100, 100);
+  drag.up(100, 100, 45);
   assert.deepEqual(hops, ["up"]);
 });
 

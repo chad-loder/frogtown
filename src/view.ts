@@ -58,7 +58,7 @@ const TRAIN_WARNING = 1.8;
 const LAMP_ON = new Color(0xff2020);
 const LAMP_OFF = new Color(0x3a1216);
 const WHITE = new Color(0xffffff);
-const HEADING: Record<Dir, number> = { up: Math.PI / 2, left: Math.PI, down: -Math.PI / 2, right: 0, "up-left": Math.PI * 0.75, "up-right": Math.PI / 4 };
+const HEADING: Record<Dir, number> = { up: Math.PI / 2, left: Math.PI, down: -Math.PI / 2, right: 0, "up-left": Math.PI * 0.75, "up-right": Math.PI / 4, "down-left": -Math.PI * 0.75, "down-right": -Math.PI / 4 };
 /** Trees and shrubs repeat along the banks at this distance. */
 const PLANTING = 48;
 

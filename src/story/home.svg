@@ -100,14 +100,17 @@
 <!-- rug, side table, couch -->
 <ellipse cx="180" cy="452" rx="150" ry="22" fill="#2f7f86"/><ellipse cx="180" cy="452" rx="118" ry="15" fill="#5fb3a8"/>
 <rect x="306" y="478" width="50" height="7" rx="3" fill="#8a5230"/><path d="M314 485V540M348 485V540" stroke="#6e4022" stroke-width="5"/><rect x="320" y="461" width="18" height="17" rx="3" fill="#5fd3f3"/><path d="M338 465Q346 469 338 474" fill="none" stroke="#5fd3f3" stroke-width="3"/><path class="steam" d="M326 457Q322 451 327 446M332 456Q336 450 331 444" fill="none" stroke="#fff" stroke-width="1.8"/>
+<!-- high enough that the caption does not cover the blanket, also on a short screen -->
+<g transform="translate(0 -40)">
 <g class="hop">
  <!-- from behind -->
  <g class="off b4"><ellipse cx="176" cy="486" rx="48" ry="40" fill="#4fb52f"/><circle cx="151" cy="448" r="17" fill="#4fb52f"/><circle cx="201" cy="448" r="17" fill="#4fb52f"/><path d="M144 452Q151 436 158 452M194 452Q201 436 208 452" fill="none" stroke="#9fe8ff" stroke-width="2.5" opacity=".7"/><path d="M176 462V500" stroke="#b8f25c" stroke-width="7" stroke-linecap="round"/></g>
  <!-- it turns around -->
  <g class="on b4"><ellipse cx="176" cy="486" rx="50" ry="41" fill="#63d13e"/><circle cx="150" cy="447" r="18" fill="#63d13e"/><circle cx="202" cy="447" r="18" fill="#63d13e"/><circle cx="150" cy="446" r="12.5" fill="#fff"/><circle cx="202" cy="446" r="12.5" fill="#fff"/><circle cx="152" cy="448" r="6.5" fill="#101014"/><circle cx="200" cy="448" r="6.5" fill="#101014"/><circle cx="154" cy="445" r="2" fill="#fff"/><circle cx="202" cy="445" r="2" fill="#fff"/><path d="M133 429L163 438M219 429L189 438" stroke="#2c7a1f" stroke-width="5" stroke-linecap="round"/><path d="M156 488Q176 478 196 488" fill="none" stroke="#1f5a1c" stroke-width="4" stroke-linecap="round"/></g>
 </g>
-<path d="M44 520Q44 498 66 498H286Q308 498 308 520V640H44Z" fill="#c2502e"/><path d="M60 512Q176 504 292 512" fill="none" stroke="#e8784e" stroke-width="4" stroke-linecap="round"/><path d="M176 506V640" stroke="#963a20" stroke-width="3"/>
-<path d="M22 540Q22 516 44 516Q66 516 66 540V640H22ZM286 540Q286 516 308 516Q330 516 330 540V640H286Z" fill="#d8613a"/>
+<path d="M44 520Q44 498 66 498H286Q308 498 308 520V700H44Z" fill="#c2502e"/><path d="M60 512Q176 504 292 512" fill="none" stroke="#e8784e" stroke-width="4" stroke-linecap="round"/><path d="M176 506V700" stroke="#963a20" stroke-width="3"/>
+<path d="M22 540Q22 516 44 516Q66 516 66 540V700H22ZM286 540Q286 516 308 516Q330 516 330 540V700H286Z" fill="#d8613a"/>
 <!-- a blanket over the back -->
-<g transform="rotate(-2 110 540)"><path d="M78 494H142V582H78Z" fill="#5fd3f3"/><path d="M78 511H142V565H78Z" fill="#f7a8c4"/><path d="M78 529H142V547H78Z" fill="#fff"/><path d="M81 582V590M91 582V590M101 582V590M111 582V590M121 582V590M131 582V590M140 582V590" stroke="#5fd3f3" stroke-width="2.5"/></g>
+<g transform="translate(98 486) rotate(-2) scale(1.3) translate(-94 -488)"><path d="M53 488H143V533H53Z" fill="#5fd3f3"/><path d="M53 497H143V524H53Z" fill="#f7a8c4"/><path d="M53 506H143V515H53Z" fill="#fff"/><path d="M56 533V539M67 533V539M78 533V539M89 533V539M100 533V539M111 533V539M122 533V539M133 533V539M141 533V539" stroke="#5fd3f3" stroke-width="2.5"/></g>
+</g>
 </svg>

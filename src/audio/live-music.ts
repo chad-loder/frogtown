@@ -12,9 +12,9 @@ const RATE = 32_000;
 /** What an MP3 encoder puts before the sound. Most browsers take it out again; with the others, everything would be late. */
 const ENCODER_DELAY = 1105 / RATE;
 /** Stays under the warnings, so a train or a car can still be heard coming. */
-const LOUD = 0.4;
+const LOUD = 0.32;
 /** Where there is a protest to be heard as well. */
-const LOUD_IN_STREET = 0.3;
+const LOUD_IN_STREET = 0.24;
 const SINGLE: Record<Single, number> = { note: 0.75, crash: 0.5, fill: 0.9, riser: 0.6 };
 /** Each drop makes it this much faster. More would also raise the pitch too much. */
 const FASTER = 0.035;
