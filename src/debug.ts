@@ -43,10 +43,10 @@ export class DebugPanel {
  */
 export function reloadOnNewBuild(): void {
   if (import.meta.env.DEV) return;
-  setInterval(async () => {
+  const check = async (): Promise<void> => {
     if (document.hidden) return;
     try {
-      const response = await fetch(`version.json?${Date.now()}`, { cache: "no-store" });
+      const response = await fetch(`version.json?${Date.now()}`, { cache: "no-store", signal: AbortSignal.timeout(CHECK_EVERY * 3) });
       const { id } = (await response.json()) as typeof __BUILD__;
       const address = new URL(location.href);
       if (id === __BUILD__.id || address.searchParams.get("build") === id) return;
@@ -55,5 +55,8 @@ export function reloadOnNewBuild(): void {
     } catch {
       // Offline or mid-deploy: the next check tries again.
     }
-  }, CHECK_EVERY);
+  };
+  // One after the other, so a slow connection never piles them up.
+  const again = (): unknown => setTimeout(() => void check().finally(again), CHECK_EVERY);
+  again();
 }

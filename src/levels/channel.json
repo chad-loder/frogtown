@@ -1,0 +1,38 @@
+{
+  "name": "The Channel",
+  "goal": "Follow the concrete downtown. Don't get flattened.",
+  "seed": 1,
+  "length": 60,
+  "start": 0.4,
+  "difficulty": 0.6,
+  "exit": "Cesar Chavez Ave",
+  "bridges": [
+    { "row": 13, "name": "N Broadway" },
+    { "row": 54, "name": "N Main St" }
+  ],
+  "graffiti": [
+    { "text": "missing", "style": "drawing", "row": 3, "side": "right", "height": 0.2, "size": 0.75 },
+    { "text": "cat", "style": "drawing", "row": 13, "side": "left" }
+  ],
+  "lanes": {
+    "rest": { "kind": "ground" },
+    "gap left": { "kind": "ground", "blocks": "#..####" },
+    "gap right": { "kind": "ground", "blocks": "####..#" },
+    "two gaps": { "kind": "ground", "blocks": "#.###.#", "prop": "fence" },
+    "sinkhole": { "kind": "ground", "blocks": "__.__._" },
+    "sludge": { "kind": "sludge", "movers": ["couch", "trunk"], "speed": [0.8, 2.6] },
+    "freight": { "kind": "rail", "movers": ["train"], "gap": 45, "speed": [9, 11] },
+    "traffic": { "kind": "road", "movers": ["sedan", "pickup", "cruiser"], "speed": [1.5, 3.5] },
+    "fast traffic": { "kind": "road", "movers": ["sedan", "pickup", "cruiser"], "speed": [2.5, 4] }
+  },
+  "sections": [
+    { "rows": [["rest", 3], "traffic", "rest", ["traffic", 2], "gap right", "rest", "fast traffic", "rest"] },
+    { "rows": ["gap left", "rest", ["sludge", 3], "rest", "fast traffic", "traffic", "rest", "sinkhole", "rest"] },
+    {
+      "rows": [
+        "two gaps", "rest", ["traffic", 2], "rest", ["sludge", 3], "rest",
+        "gap right", "freight", "rest", "fast traffic", "traffic", "fast traffic", "rest", ["sludge", 2], "rest"
+      ]
+    }
+  ]
+}

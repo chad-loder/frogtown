@@ -1,0 +1,36 @@
+{
+  "name": "Alameda Street",
+  "goal": "Get to MDC. Use your comrades to stay safe. Don't get kettled.",
+  "seed": 3,
+  "length": 70,
+  "checkpoints": [26, 56],
+  "exit": "Aliso St",
+  "bed": "street",
+  "light": "neon",
+  "street": {
+    "crowds": [
+      { "rows": [-2, 7], "to": 12 },
+      { "rows": [35, 40], "to": 42 }
+    ],
+    "lines": [{ "row": 21, "pigs": 7, "sweep": 1.8 }, { "row": 51, "shape": "wedge", "slant": 0.5, "pigs": 7, "sweep": 1.8 }],
+    "patrols": [
+      { "shape": "echelon", "route": [[5, 32], [-5, 28.5]], "speed": 1.9 },
+      { "shape": "pair", "route": [[-3, 68], [3, 65.5]], "speed": 2 },
+      { "shape": "car", "route": [[2.4, 56.4], [2.4, 60.2]], "speed": 1.4 }
+    ],
+    "chases": [{ "from": 59, "to": 69, "speed": 3 }]
+  },
+  "lanes": {
+    "street": { "kind": "ground" },
+    "tape left": { "kind": "ground", "blocks": "###....", "prop": "tape" },
+    "tape right": { "kind": "ground", "blocks": "...####", "prop": "tape" },
+    "tape middle": { "kind": "ground", "blocks": ".#####.", "prop": "tape" },
+    "cars left": { "kind": "ground", "blocks": "###....", "prop": "squad" },
+    "cars right": { "kind": "ground", "blocks": "....###", "prop": "squad" }
+  },
+  "sections": [
+    { "rows": [["street", 27]] },
+    { "rows": ["tape middle", ["street", 6], "cars left", ["street", 21]] },
+    { "rows": ["street", "cars left", "street", "tape left", ["street", 2], "cars right", "street", "tape right", ["street", 5]] }
+  ]
+}

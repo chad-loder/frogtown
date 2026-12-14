@@ -1,0 +1,36 @@
+{
+  "name": "Elysian Valley",
+  "goal": "Get to Riverside Drive. Don't get eaten.",
+  "intro": "home",
+  "seed": 5,
+  "length": 50,
+  "start": 0.1,
+  "difficulty": 0.4,
+  "exit": "Riverside Dr",
+  "bed": "wild",
+  "light": "golden",
+  "bridges": [
+    { "row": 12, "name": "Fletcher Dr" },
+    { "row": 36, "name": "Taylor Yard Brg", "look": "truss" }
+  ],
+  "lanes": {
+    "island": { "kind": "ground" },
+    "reeds": { "kind": "ground", "blocks": "##...##", "prop": "reeds" },
+    "reeds split": { "kind": "ground", "blocks": "..###..", "prop": "reeds" },
+    "willows": { "kind": "ground", "blocks": "#..#..#", "prop": "willow" },
+    "boulders": { "kind": "ground", "blocks": ".##.##.", "prop": "boulder" },
+    "carts": { "kind": "ground", "blocks": "#.#..#.", "prop": "cart" },
+    "river": { "kind": "river", "movers": ["gator"], "gap": 6, "speed": [0.7, 2] },
+    "slime": { "kind": "sludge", "movers": ["trunk"], "speed": [0.7, 2.4] },
+    "slime couch": { "kind": "sludge", "movers": ["couch"], "speed": [0.8, 2.6] },
+    "freight": { "kind": "rail", "movers": ["train"], "gap": 40, "speed": [8, 11] }
+  },
+  "sections": [
+    { "rows": [["island", 3], ["river", 2], "reeds", ["river", 3], "island"] },
+    { "rows": ["freight", "island", "willows", "island", ["slime", 2]] },
+    { "rows": ["reeds split", ["river", 4], "carts", "island"] },
+    { "rows": [["freight", 2], "island", "slime", "slime couch", "island", "boulders"] },
+    { "rows": [["river", 3], "reeds", "freight", "island", ["slime", 2], "slime couch", "island"] },
+    { "rows": ["willows", ["river", 4], "island", ["freight", 2], "island", "island"] }
+  ]
+}

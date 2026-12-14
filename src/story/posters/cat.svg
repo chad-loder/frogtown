@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 74 104" width="740" height="1040" font-family="Helvetica, Arial, sans-serif" font-weight="900" text-anchor="middle">
+<rect width="74" height="104" fill="#f4f1ea"/>
+<text x="37" y="26" font-size="24" font-weight="900" textLength="66" lengthAdjust="spacingAndGlyphs" fill="#e8175d">ACAB</text>
+<g transform="translate(-29 -93)">
+<path d="M42 176Q38 150 44 130L56 140Q66 136 76 140L88 130Q94 150 90 176Q66 188 42 176Z" fill="#1a1030"/>
+<ellipse cx="55" cy="156" rx="6" ry="7" fill="#b7f04a"/><ellipse cx="77" cy="156" rx="6" ry="7" fill="#b7f04a"/><rect x="53.6" y="150" width="3" height="12" rx="1.5" fill="#1a1030"/><rect x="75.6" y="150" width="3" height="12" rx="1.5" fill="#1a1030"/>
+<path d="M63 166H69L66 170Z" fill="#ff7ac0"/><path d="M40 164H28M40 169L29 173M92 164H104M92 169L103 173" stroke="#1a1030" stroke-width="1.4"/>
+<text x="66" y="193" font-size="5.6" fill="#1a1030">ALL CATS ARE BEAUTIFUL</text>
+</g>
+</svg>

@@ -15,14 +15,150 @@
       -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
     }
     output {
-      position: fixed; pointer-events: none; white-space: pre-wrap; padding: 0.4rem 0.6rem; border-radius: 0.4rem;
+      z-index: 3; position: fixed; pointer-events: none; white-space: pre-wrap; padding: 0.4rem 0.6rem; border-radius: 0.4rem;
       top: max(0.5rem, env(safe-area-inset-top, 0px)); left: max(0.5rem, env(safe-area-inset-left, 0px));
       font: 0.75rem/1.4 ui-monospace, monospace; color: #fff; background: rgb(0 0 0 / 60%);
     }
+    output:empty { display: none; }
+    #progress {
+      --at: 0; --best: 0; --height: min(42vh, 22rem);
+      position: fixed; pointer-events: none; opacity: 0.8; width: 4px; height: var(--height); border-radius: 2px;
+      right: max(0.9rem, env(safe-area-inset-right, 0px)); top: calc(50% - var(--height) / 2);
+      background: rgb(255 255 255 / 45%); box-shadow: 0 0 0 1.5px rgb(26 16 48 / 55%);
+    }
+    #progress[hidden] { display: none; }
+    #progress > * { position: absolute; left: 50%; }
+    /* Each moves by transform alone, so the browser never has to lay out the page during play. */
+    #progress .frog, #progress .best { bottom: 0; transition: transform 0.25s ease-out; }
+    #progress .flag {
+      top: -15px; width: 12px; height: 12px; margin-left: -6px; border-radius: 2px;
+      background: repeating-conic-gradient(#1a1030 0 25%, #fff 0 50%) 0 0 / 6px 6px; box-shadow: 0 0 0 1.5px rgb(26 16 48 / 55%);
+    }
+    #progress .best {
+      width: 12px; height: 2px; margin-left: -6px; background: #ff4fa3;
+      transform: translateY(calc(var(--best) * var(--height) * -1));
+    }
+    #progress .frog {
+      width: 14px; height: 14px; margin: 0 0 -7px -7px; border-radius: 50%; border: 1.5px solid #1a1030; box-sizing: border-box;
+      background:
+        radial-gradient(circle at 28% 24%, #101014 0 1px, #fff 1.4px 2.2px, transparent 2.5px),
+        radial-gradient(circle at 72% 24%, #101014 0 1px, #fff 1.4px 2.2px, transparent 2.5px),
+        #63d13e;
+      transform: translateY(calc(var(--at) * var(--height) * -1));
+    }
+    #streak, #badge { position: fixed; pointer-events: none; opacity: 0; user-select: none; -webkit-user-select: none; }
+    #streak {
+      --heat: 0; left: 0; top: 0; width: 8rem; margin: -2rem 0 0 -4rem; text-align: center; line-height: 4rem;
+      font: calc(1.3rem + var(--heat) * 1.5rem)/4rem wild, sans-serif;
+      color: color-mix(in oklab, #ff7ac0, #ffd23f calc(var(--heat) * 100%));
+      -webkit-text-stroke: 5px #1a1030; paint-order: stroke fill;
+    }
+    #badge {
+      z-index: 2; left: 50%; top: max(1rem, env(safe-area-inset-top, 0px)); box-sizing: border-box; width: max-content; max-width: 88vw;
+      display: grid; grid-template-columns: auto auto; column-gap: 0.7rem; align-items: center; padding: 0.55rem 1.1rem 0.6rem 0.7rem;
+      color: #fff; background: linear-gradient(100deg, #6a1fb0, #ff3d8b 70%, #ff9a3d); border: 3px solid #1a1030; border-radius: 0.9rem;
+    }
+    #badge i { grid-row: span 2; font: 2.2rem/1 sans-serif; }
+    #badge b { font: 1.35rem/1.1 marker, sans-serif; }
+    #badge small { font: 600 0.8rem/1.2 system-ui, sans-serif; }
+    #lobby {
+      position: fixed; inset: 0; z-index: 1; overflow-y: auto; box-sizing: border-box; color: #fff; text-align: center;
+      padding: max(1.5rem, env(safe-area-inset-top, 0px)) 1.2rem calc(7rem + env(safe-area-inset-bottom, 0px));
+      font: 1rem/1.35 system-ui, sans-serif;
+      background: linear-gradient(#1a1030, #4a1a78 38%, #d6337c 78%, #ff9a3d) fixed;
+    }
+    #lobby[hidden] { display: none; }
+    #lobby > * { max-width: 24rem; margin-inline: auto; }
+    #lobby h1 { margin: 0 auto; padding-bottom: 0.6rem; font: min(4.6rem, 11.5vh)/1 blackletter, serif; color: #b7f04a; text-shadow: 3px 4px 0 #1a1030; }
+    #lobby h2 { margin: 0 0 0.5rem; font: 1.5rem/1.1 marker, sans-serif; }
+    #lobby .story[hidden], #lobby .badges[hidden], #lobby .levels[hidden] { display: none; }
+    #lobby .story img { display: block; width: calc(100% + 2.4rem); height: auto; margin-inline: -1.2rem; }
+    #lobby .story h2 { margin: 0.8rem 0 0.4rem; font-size: min(1.65rem, 4.1vh); color: #ffd23f; }
+    #lobby .story p { margin: 0 0 1.2rem; font: min(1.15rem, 2.9vh)/1.3 marker, sans-serif; text-wrap: balance; }
+    #lobby .tally { margin-bottom: 1.2rem; padding: 0.9rem 1rem; background: rgb(26 16 48 / 70%); border-radius: 0.9rem; }
+    #lobby .tally[hidden] { display: none; }
+    #lobby table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    #lobby th { text-align: left; font-weight: 500; }
+    #lobby td { text-align: right; }
+    #lobby .total { margin: 0.4rem 0 0; font: 3rem/1.1 bubble, sans-serif; color: #ffd23f; }
+    #lobby .record { margin: 0; font: 1.2rem/1.2 marker, sans-serif; color: #7fe9f5; }
+    #lobby button { font: inherit; color: inherit; border: 3px solid #1a1030; cursor: pointer; touch-action: manipulation; }
+    #lobby button:disabled { cursor: default; }
+    #lobby button:focus-visible { outline: 3px solid #7fe9f5; outline-offset: 2px; }
+    #lobby .levels { display: grid; gap: 0.6rem; }
+    #lobby .levels button {
+      display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 1rem; border-radius: 0.8rem;
+      font: 1.15rem/1.2 marker, sans-serif; background: rgb(26 16 48 / 55%);
+    }
+    #lobby .levels button[aria-pressed="true"] { border-color: #b7f04a; }
+    #lobby .levels button:disabled { opacity: 0.6; }
+    #lobby .levels small { font: 600 0.85rem/1.2 system-ui, sans-serif; }
+    #lobby .badges { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 1.2rem; padding: 0; list-style: none; }
+    #lobby .badges li { display: grid; align-content: start; padding: 0.7rem 0.5rem; background: rgb(26 16 48 / 55%); border-radius: 0.8rem; }
+    #lobby .badges li:not(.earned) i { filter: grayscale(1) brightness(0.45); }
+    #lobby .badges i { font: 2rem/1.2 sans-serif; }
+    #lobby .badges b { font: 1.05rem/1.2 marker, sans-serif; }
+    #lobby .badges small { font-size: 0.8rem; }
+    #lobby .play {
+      position: fixed; left: 50%; bottom: calc(1.4rem + env(safe-area-inset-bottom, 0px)); translate: -50% 0; width: min(20rem, 84vw);
+      padding: 0.9rem; border-radius: 1rem; font: 1.6rem/1.1 marker, sans-serif; color: #1a1030; background: #b7f04a; box-shadow: 0 5px 0 #1a1030;
+    }
+    #lobby .play:disabled { color: #e9e2f4; background: #57407a; }
+    #goal {
+      position: fixed; pointer-events: none; opacity: 0; left: 50%; top: 17vh; translate: -50% 0; box-sizing: border-box; width: max-content; max-width: 84vw;
+      padding: 0.7rem 1.3rem 0.8rem; text-align: center; text-wrap: balance; color: #fff; background: rgb(26 16 48 / 82%); border-radius: 0.9rem;
+    }
+    #goal b { display: block; font: 1.9rem/1.1 marker, sans-serif; color: #b7f04a; }
+    #goal span { font: 600 1.1rem/1.3 system-ui, sans-serif; }
+    #scene { position: fixed; inset: 0; z-index: 2; overflow: hidden; background: #35205c; color: #fff; }
+    #scene[hidden] { display: none; }
+    #scene .picture { position: absolute; inset: 0; }
+    #scene svg { display: block; width: 100%; height: 100%; }
+    /* Wider than the drawing: show all of it, above the text, and let its wall and floor run on to the sides. */
+    @media (min-aspect-ratio: 9/16) {
+      #scene .picture { bottom: min(5rem, 18vh); }
+      #scene svg { width: auto; aspect-ratio: 360 / 640; margin-inline: auto; overflow: visible; }
+    }
+    #scene .caption {
+      position: absolute; inset: auto 0 0; margin: 0; box-sizing: border-box; min-height: 8.5rem; text-align: center; text-wrap: balance;
+      padding: 2.4rem 1.4rem calc(1.6rem + env(safe-area-inset-bottom, 0px)); font: 600 1.25rem/1.35 system-ui, sans-serif;
+      background: linear-gradient(rgb(26 16 48 / 0%), rgb(26 16 48 / 92%) 32%);
+    }
+    @media (max-height: 30rem) { #scene .caption { min-height: 0; padding-top: 1.6rem; padding-bottom: 0.7rem; font-size: 1.1rem; } }
+    #scene .caption b { display: block; font: 1.15rem/1.3 marker, sans-serif; color: #ffd23f; }
+    #scene .skip {
+      position: absolute; top: max(0.9rem, env(safe-area-inset-top, 0px)); right: 0.9rem; min-width: 4.5rem; min-height: 2.75rem; border: 0; border-radius: 1.4rem;
+      font: 600 1rem/1 system-ui, sans-serif; color: #fff; background: rgb(26 16 48 / 75%); cursor: pointer; touch-action: manipulation;
+    }
+    #scene .skip:focus-visible { outline: 3px solid #7fe9f5; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { #progress * { transition: none !important; } }
   </style>
 </head>
 <body>
-  <canvas aria-label="Game: swipe or use the arrow keys to hop"></canvas>
+  <canvas aria-label="Game: swipe, also diagonally, or use the arrow keys, Q and E to hop"></canvas>
+  <div id="progress" role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100" hidden>
+    <i class="flag"></i><i class="best"></i><i class="frog"></i>
+  </div>
+  <div id="streak" aria-hidden="true"></div>
+  <div id="badge" role="status"></div>
+  <div id="goal" role="status"></div>
+  <section id="scene" aria-label="Story" hidden>
+    <div class="picture" role="img"></div>
+    <p class="caption" aria-live="polite"></p>
+    <button class="skip" type="button">Skip</button>
+  </section>
+  <main id="lobby">
+    <h1>Frogtown</h1>
+    <section class="story">
+      <img src="/src/opening.svg" width="360" height="228" alt="Masked ICE agents drag a frog in a net to a van full of caged frogs. A police car and a helicopter help them.">
+      <h2>Los Angeles has been invaded.</h2>
+      <p>Masked ICE agents, with the help of LAPD's goons, are kidnapping frogs for some kind of experiments.</p>
+    </section>
+    <section class="tally" hidden></section>
+    <div class="levels"></div>
+    <ul class="badges" aria-label="Badges"></ul>
+    <button class="play" type="button" disabled>Loading…</button>
+  </main>
   <output aria-live="off" hidden></output>
   <noscript>This game needs JavaScript.</noscript>
   <script type="module" src="/src/main.ts"></script>

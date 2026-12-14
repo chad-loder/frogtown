@@ -1,0 +1,35 @@
+{
+  "name": "Cesar Chavez Bridge",
+  "goal": "Cross the bridge. Get to the fruit cart.",
+  "outro": "frutera",
+  "seed": 4,
+  "length": 115,
+  "meet": 3,
+  "checkpoints": [22, 52, 81],
+  "exit": "Alameda St",
+  "bed": "bridge",
+  "light": "dusk",
+  "avenue": [
+    {"columns": [-1, -2], "speed": -4, "gap": [2.5, 5.2]},
+    {"columns": [1, 2], "speed": 3.1, "gap": [2.5, 5.2]}
+  ],
+  "lanes": {
+    "open": {"kind": "ground"},
+    "middle": {"kind": "ground", "blocks": "...#...", "prop": "planter"},
+    "sides": {"kind": "ground", "blocks": "#.....#", "prop": "planter"},
+    "left side": {"kind": "ground", "blocks": "#..#...", "prop": "cart"},
+    "right side": {"kind": "ground", "blocks": "...#..#", "prop": "cone"},
+    "everywhere": {"kind": "ground", "blocks": "#..#..#", "prop": "cone"},
+    "hole near": {"kind": "ground", "blocks": "#..#_.#", "prop": "cone"},
+    "hole far": {"kind": "ground", "blocks": "#..#._#", "prop": "cone"},
+    "holes a": {"kind": "ground", "blocks": "#_.#_.#", "prop": "cone"},
+    "holes b": {"kind": "ground", "blocks": "#._#._#", "prop": "cone"},
+    "torn joint": {"kind": "ground", "blocks": "#..====", "prop": "cone"}
+  },
+  "sections": [
+    { "rows": [["open", 4], ["middle", 3], "open", ["sides", 2], ["hole near", 2], ["everywhere", 3], ["right side", 3], "open", ["hole far", 2], "right side", ["open", 2]] },
+    { "rows": [["middle", 2], "open", ["holes a", 2], ["everywhere", 2], ["left side", 5], ["holes b", 2], ["everywhere", 3], "open", "torn joint", "open", ["sides", 3], ["hole near", 3], ["everywhere", 2], ["open", 2]] },
+    { "rows": [["everywhere", 4], ["hole far", 2], ["left side", 4], ["right side", 2], "open", ["holes a", 2], ["everywhere", 3], ["right side", 3], "open", ["holes b", 2], ["everywhere", 3], ["open", 2]] },
+    { "rows": [["everywhere", 3], "right side", "open", ["holes a", 2], ["everywhere", 3], "open", "torn joint", ["left side", 2], "open", ["everywhere", 3], ["holes b", 2], ["everywhere", 3], ["right side", 4], ["hole near", 2], ["middle", 2], ["open", 3]] }
+  ]
+}
