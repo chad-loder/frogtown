@@ -13,6 +13,10 @@ const cast = (index: number): Set<string> =>
     return lane ? [lane.kind, ...("movers" in lane ? lane.movers : lane.blocks ? [lane.prop] : [])] : [];
   }));
 
+test("every level has its own music, darker from one to the next", () => {
+  assert.deepEqual(levels.map(({ music }) => music), ["velvet", "sunset", "obsidian", "ciao"]);
+});
+
 test("each level ends harder than the last, and starts as a breather", () => {
   for (let i = 1; i < PLANNED; i++) {
     const [before, now] = [slope(i - 1), slope(i)];

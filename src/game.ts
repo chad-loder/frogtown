@@ -2,6 +2,7 @@ import type { WebGLRenderer } from "three";
 import { paintLevel } from "./art/paint-level.ts";
 import { Ambience } from "./audio/ambience.ts";
 import { Cues } from "./audio/cues.ts";
+import { LiveMusic } from "./audio/live-music.ts";
 import type { Sounds } from "./audio/sounds.ts";
 import { FixedClock } from "./core/clock.ts";
 import { STEP, World } from "./core/world.ts";
@@ -31,6 +32,7 @@ export class Game {
   readonly view: View;
   readonly #cues: Cues;
   readonly #ambience: Ambience | null;
+  readonly #music: LiveMusic | null;
   readonly #progress: Progress;
   readonly #streak: StreakCounter;
   readonly #clock = new FixedClock(STEP);
@@ -39,8 +41,10 @@ export class Game {
   private constructor(world: World, view: View, { sounds, onTick }: Stage) {
     this.world = world;
     this.view = view;
-    this.#cues = new Cues(world, sounds);
     this.#ambience = world.street ? new Ambience(world, sounds) : null;
+    const { music } = world.level;
+    this.#music = music ? new LiveMusic(music, world, sounds) : null;
+    this.#cues = new Cues(world, sounds, () => !!this.#music?.playing);
     this.#progress = new Progress(document.querySelector("#progress") as HTMLElement, world);
     this.#streak = new StreakCounter(document.querySelector("#streak") as HTMLElement, world);
     this.#onTick = onTick;
@@ -77,6 +81,7 @@ export class Game {
       this.world.step();
       this.#cues.update();
       this.#ambience?.update();
+      this.#music?.update();
       this.#onTick(this.world);
     });
     if (__PROFILE__) profiler.end("rules");
@@ -88,6 +93,7 @@ export class Game {
   dispose(): void {
     this.view.dispose();
     this.#ambience?.dispose();
+    this.#music?.dispose();
     this.#streak.clear();
     this.#progress.hide();
   }

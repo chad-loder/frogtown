@@ -49,15 +49,18 @@ export function landing(from: LaneKind, to: LaneKind): Sound {
 export class Cues {
   readonly #world: World;
   readonly #sounds: Pick<Sounds, "play">;
+  /** Whether the music plays the streaks, in its own key and on the beat. */
+  readonly #inMusic: () => boolean;
   #hopping = false;
   #alive = true;
   #from: LaneKind = "ground";
   #trainDue = false;
   #streak = 0;
 
-  constructor(world: World, sounds: Pick<Sounds, "play">) {
+  constructor(world: World, sounds: Pick<Sounds, "play">, inMusic = (): boolean => false) {
     this.#world = world;
     this.#sounds = sounds;
+    this.#inMusic = inMusic;
   }
 
   update(): void {
@@ -73,7 +76,7 @@ export class Cues {
       vary("hop");
     }
     if (world.alive && this.#hopping && !world.hopping) vary(landing(this.#from, world.lane(frog.row).kind));
-    if (world.streak > this.#streak && world.streak >= SHOWN_FROM) {
+    if (world.streak > this.#streak && world.streak >= SHOWN_FROM && !this.#inMusic()) {
       const step = Math.min(world.streak - SHOWN_FROM, SCALE.length * 3 - 1);
       const note = (SCALE[step % SCALE.length] as number) + 12 * Math.floor(step / SCALE.length);
       this.#sounds.play("ping", 2 ** (note / 12), side);

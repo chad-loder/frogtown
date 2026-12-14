@@ -2,6 +2,7 @@
   "name": "Elysian Valley",
   "goal": "Get to Riverside Drive. Don't get eaten.",
   "intro": "home",
+  "music": "velvet",
   "seed": 5,
   "length": 50,
   "start": 0.1,

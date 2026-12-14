@@ -1,6 +1,7 @@
 {
   "name": "The Channel",
   "goal": "Follow the concrete downtown. Don't get flattened.",
+  "music": "sunset",
   "seed": 1,
   "length": 60,
   "start": 0.4,

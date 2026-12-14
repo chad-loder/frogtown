@@ -49,6 +49,8 @@ export class Ambience {
     // Whatever fails to load is left out, and the rest still plays.
     await Promise.allSettled(
       Object.entries(FILES).map(async ([name, url]) => {
+        // Two beats at different speeds would fight.
+        if (name === "drums" && this.#world.level.music) return;
         const file = await (await fetch(url, { signal })).arrayBuffer();
         this.#buffers.set(name as keyof typeof FILES, await decoder.decodeAudioData(file));
       }),

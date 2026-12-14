@@ -1,0 +1,136 @@
+<!doctype html>
+<title>Music</title>
+<pre>Recording…</pre>
+<script type="module">
+  // Records stations of references/Synthwave_City, taken apart into instruments. Started by scripts/music.ts.
+  const from = "/references/Synthwave_City/src/audio";
+  const [{ createMix }, { createSong, padVoicing, BEATS_PER_BAR, Voice }, { STATIONS, stationSeed }, { playEvent }] = await Promise.all(
+    ["mix", "song", "stations", "voices"].map((name) => import(/* @vite-ignore */ `${from}/${name}.ts`)),
+  );
+  const ciao = await import("/scripts/bella-ciao.ts");
+  const RATE = 44_100;
+  const [LEAD, PAST] = [0.25, 0.2];
+  const out = document.querySelector("pre");
+
+  const send = (name, body, query = "") => fetch(`/record?name=${name}${query}`, { method: "POST", headers: { "content-type": "application/octet-stream" }, body });
+
+  // The second verse and the chorus, in which every instrument plays, one layer at a time for src/audio/live-music.ts.
+  const LAYERS = {
+    base: [Voice.kick, Voice.pad],
+    bass: [Voice.bass],
+    drums: [Voice.snare, Voice.hat, Voice.openHat, Voice.tom, Voice.crash],
+    arp: [Voice.arp],
+    lead: [Voice.lead],
+  };
+  const [VERSE, BARS] = [16, 16];
+
+  /** What to play: how it sounds, the events of each bar, the notes of each chord, and where the chorus starts. */
+  function compose(id) {
+    if (id === "ciao") {
+      const { sound } = STATIONS.obsidian;
+      const bars = ciao.arrange(Voice);
+      return {
+        sound: { ...sound, bpm: 126, kickDrive: 3.8, bassDrive: 3.6, level: { ...sound.level, lead: 1.35 } },
+        bars,
+        chords: bars.map((events) => events.filter(({ voice }) => voice === Voice.pad).map(({ midi }) => midi)),
+        chorus: ciao.CHORUS,
+        seed: 1,
+      };
+    }
+    const { song: style, sound } = STATIONS[id];
+    const seed = stationSeed(id, 1);
+    const song = createSong(seed, style);
+    const bars = Array.from({ length: BARS }, (_, n) => song.bar(VERSE + n));
+    return { sound, bars: bars.map(({ events }) => events), chords: bars.map(({ section, chord }) => padVoicing(section.tonic, chord, style.scale)), chorus: 8, seed };
+  }
+
+  for (const id of new URLSearchParams(location.search).get("stations").split(",")) {
+    const { sound, bars, chords, chorus, seed } = compose(id);
+    const beat = 60 / sound.bpm;
+    const bar = beat * BEATS_PER_BAR;
+    const long = BARS * bar;
+    const studio = (seconds, style = sound) => {
+      const context = new OfflineAudioContext(2, Math.ceil((LEAD + seconds) * RATE), RATE);
+      const mix = createMix(context, { seed, sound: style, bed: false, maxVoices: 1e9 });
+      // The end of the mixer's chain, up to its compressor. That has to hear all layers at once, so it is in the game.
+      const { preMaster } = mix.taps;
+      preMaster.disconnect();
+      let tail = preMaster;
+      if (sound.wow > 0) {
+        const wobble = new DelayNode(context, { maxDelayTime: 0.1, delayTime: 0.004 + sound.wow * 1.2 });
+        for (const [hertz, depth] of [[0.31, sound.wow], [4.7, sound.wow * 0.025]]) {
+          // Whole swings to a loop, so its end fits its start.
+          const swing = new OscillatorNode(context, { frequency: Math.round(hertz * long) / long });
+          swing.connect(new GainNode(context, { gain: depth })).connect(wobble.delayTime);
+          swing.start();
+        }
+        tail = tail.connect(wobble);
+      }
+      tail = tail.connect(new BiquadFilterNode(context, { type: "highshelf", frequency: 9000, gain: -1.5 }));
+      if (sound.tape > 0) tail = tail.connect(new BiquadFilterNode(context, { type: "lowpass", frequency: sound.tape, Q: 0.6 }));
+      tail.connect(new BiquadFilterNode(context, { type: "highpass", frequency: 28, Q: 0.707 })).connect(context.destination);
+      return { context, mix };
+    };
+    const takes = {};
+    for (const [name, voices] of Object.entries(LAYERS)) {
+      const { context, mix } = studio(long * 2 + 1);
+      // Every layer makes room for the kick, also where one does not hear it.
+      if (!voices.includes(Voice.kick)) mix.kick.disconnect();
+      const schedule = (n) => {
+        for (const event of bars[n % BARS]) {
+          if (voices.includes(event.voice) || event.voice === Voice.kick) playEvent(mix, event, LEAD + n * bar + event.beat * beat, event.duration * beat);
+        }
+      };
+      schedule(0);
+      for (let n = 1; n <= BARS * 2; n++) void context.suspend(LEAD + n * bar - 0.15).then(() => (schedule(n), void context.resume()));
+      const music = await context.startRendering();
+      const [start, length, blend, past] = [LEAD + long, long, 0.01, PAST].map((seconds) => Math.round(seconds * RATE));
+      takes[name] = [0, 1].map((channel) => {
+        const data = music.getChannelData(channel);
+        const loop = data.slice(start, start + length);
+        for (let i = 0; i < blend; i++) loop[i] = loop[i] * (i / blend) + data[start + length + i] * (1 - i / blend);
+        return Float32Array.from({ length: length + past * 2 }, (_, i) => loop[(i - past + length) % length]);
+      });
+      out.textContent += `\n${id}: ${name}`;
+    }
+    // Single sounds, each starting with the file.
+    const note = (voice, at, duration, more = {}) => ({ voice, beat: at, duration, midi: 0, velocity: 0.9, tone: 0.7, pan: 0, glide: 0, ...more });
+    const [NOTES, NOTE] = [[64, 70, 76, 82, 88, 94], 1.8];
+    const SINGLES = {
+      // Without the echo, which has to keep time whatever the pitch. The game adds it.
+      note: [NOTES.length * NOTE, NOTES.map((midi, i) => note(Voice.arp, (i * NOTE) / beat, 0.5, { midi })), { ...sound, level: { ...sound.level, delay: 0 } }],
+      crash: [3.2, [note(Voice.crash, 0, 4)]],
+      fill: [1.6, [50, 48, 45, 41].map((midi, i) => note(Voice.tom, i / 4, 0.25, { midi, velocity: 0.8 + i * 0.06, tone: 0.8 }))],
+      riser: [bar + 0.05, [note(Voice.riser, 0, 4)]],
+    };
+    for (const [name, [seconds, events, style]] of Object.entries(SINGLES)) {
+      const { context, mix } = studio(seconds, style);
+      for (const event of events) playEvent(mix, event, LEAD + event.beat * beat, event.duration * beat);
+      const sound = await context.startRendering();
+      const fade = 0.04 * RATE;
+      takes[name] = [0, 1].map((channel) => {
+        const data = sound.getChannelData(channel).slice(Math.round(LEAD * RATE));
+        for (let i = 0; i < fade; i++) data[data.length - 1 - i] *= i / fade;
+        return data;
+      });
+    }
+    // One scale for all, so the balance stays.
+    let peak = 0;
+    for (const channel of [0, 1]) for (let i = 0; i < takes.base[channel].length; i++) peak = Math.max(peak, Math.abs(Object.keys(LAYERS).reduce((sum, name) => sum + takes[name][channel][i], 0)));
+    for (const [name, [left, right]] of Object.entries(takes)) {
+      const samples = new Float32Array(left.length * 2);
+      for (let i = 0; i < left.length; i++) [samples[i * 2], samples[i * 2 + 1]] = [(left[i] / peak) * 0.9, (right[i] / peak) * 0.9];
+      await send(`${id}/${name}`, samples, `&rate=${RATE}`);
+    }
+    const seconds = Object.fromEntries(Object.entries(takes).map(([name, [left]]) => [name, left.length / RATE]));
+    await send(`${id}/track`, JSON.stringify({
+      bpm: sound.bpm, bars: BARS, chorus, past: PAST, loud: peak / 0.9,
+      chords: chords.map((notes) => [...new Set(notes.map((midi) => midi % 12))].sort((a, b) => a - b)),
+      echo: { beats: sound.delayBeats, feedback: sound.delayFeedback },
+      notes: NOTES, noteSeconds: NOTE, seconds,
+    }));
+    out.textContent += `\n${id}: ${long.toFixed(3)} s`;
+  }
+
+  out.textContent += "\nDone";
+</script>

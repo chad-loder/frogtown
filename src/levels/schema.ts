@@ -1,3 +1,4 @@
+import { TRACKS } from "../audio/music/tracks.ts";
 import * as v from "valibot";
 import { CARS, PROPS, RIDES, SWIMMERS, TRAINS } from "../core/movers.ts";
 import { STYLES } from "../core/graffiti.ts";
@@ -128,6 +129,8 @@ const LevelSchema = v.pipe(
     intro: v.optional(v.picklist(names(SCENES))),
     /** The scene after it. */
     outro: v.optional(v.picklist(names(SCENES))),
+    /** Left out, there is none. */
+    music: v.optional(v.picklist(names(TRACKS))),
     /** Picks the random details. Another number gives another mix of the same level. */
     seed: v.pipe(v.number(), v.integer()),
     /** How hard it gets in the end, and where it starts. Left out, its place among the levels decides (slope.ts). */

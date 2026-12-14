@@ -2,6 +2,7 @@
   "name": "Cesar Chavez Bridge",
   "goal": "Cross the bridge. Get to the fruit cart.",
   "outro": "frutera",
+  "music": "obsidian",
   "seed": 4,
   "length": 115,
   "meet": 3,

@@ -1,6 +1,7 @@
 {
   "name": "Alameda Street",
   "goal": "Get to MDC. Use your comrades to stay safe. Don't get kettled.",
+  "music": "ciao",
   "seed": 3,
   "length": 70,
   "checkpoints": [26, 56],
